@@ -575,6 +575,7 @@ transform: rotate(180deg);
                 <th>Tipo de Venda</th>
 
                 <th>Data</th>
+                <th>Pedido</th>
 
             </tr>
         </thead>
@@ -610,6 +611,17 @@ transform: rotate(180deg);
                 <td>
                     #<?= $venda['idVendas'] ?>
                 </td>
+
+                <td>
+    <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        onclick="abrirPedido(<?= (int) $venda['idVendas'] ?>)"
+    >
+        <i class="bi bi-eye"></i>
+        Ver pedido
+    </button>
+</td>
 
                 <td>
     <?= htmlspecialchars(
@@ -1061,5 +1073,296 @@ function alternarSidebar() {
 }
 
 </script>
+
+<!-- JANELA DE DETALHES DO PEDIDO -->
+
+<div id="modalPedido" class="modal-pedido">
+
+    <div class="modal-pedido-card">
+
+        <div class="modal-pedido-topo">
+
+            <div>
+                <h3>
+                    <i class="bi bi-receipt"></i>
+                    Detalhes do pedido
+                </h3>
+
+                <p id="numeroPedido">Venda #0</p>
+            </div>
+
+            <button
+                type="button"
+                class="modal-pedido-fechar"
+                onclick="fecharPedido()"
+            >
+                &times;
+            </button>
+
+        </div>
+
+        <div id="conteudoPedido">
+
+            <p class="text-center text-muted">
+                Carregando pedido...
+            </p>
+
+        </div>
+
+        <div class="modal-pedido-rodape">
+
+            <span>Total do pedido</span>
+
+            <strong id="totalPedido">R$ 0,00</strong>
+
+        </div>
+
+        <button
+            type="button"
+            class="btn btn-secondary w-100 mt-3"
+            onclick="fecharPedido()"
+        >
+            Fechar
+        </button>
+
+    </div>
+
+</div>
+
+<style>
+
+.modal-pedido {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(5px);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-pedido.aberto {
+    display: flex;
+}
+
+.modal-pedido-card {
+    background: white;
+    width: 100%;
+    max-width: 650px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    animation: subirPedido 0.25s ease;
+}
+
+.modal-pedido-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.modal-pedido-topo h3 {
+    font-size: 23px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 5px;
+}
+
+.modal-pedido-topo p {
+    color: #6b7280;
+    margin: 0;
+}
+
+.modal-pedido-fechar {
+    border: none;
+    background: #f3f4f6;
+    color: #374151;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.modal-pedido-fechar:hover {
+    background: #e5e7eb;
+}
+
+.tabela-itens-pedido th {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.tabela-itens-pedido td {
+    vertical-align: middle;
+}
+
+.modal-pedido-rodape {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #e5e7eb;
+    padding-top: 18px;
+    margin-top: 15px;
+    font-size: 17px;
+}
+
+.modal-pedido-rodape strong {
+    font-size: 23px;
+    color: #15803d;
+}
+
+@keyframes subirPedido {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+</style>
+
+<script>
+
+async function abrirPedido(idVenda) {
+
+    const modal = document.getElementById('modalPedido');
+    const conteudo = document.getElementById('conteudoPedido');
+
+    modal.classList.add('aberto');
+
+    document.getElementById('numeroPedido').textContent =
+        'Venda #' + idVenda;
+
+    document.getElementById('totalPedido').textContent = 'R$ 0,00';
+
+    conteudo.innerHTML = `
+        <p class="text-center text-muted">
+            Carregando pedido...
+        </p>
+    `;
+
+    try {
+
+        const resposta = await fetch(
+            'buscar_pedido.php?id=' + encodeURIComponent(idVenda)
+        );
+
+        const dados = await resposta.json();
+
+        if (!dados.sucesso) {
+            throw new Error(dados.mensagem || 'Não foi possível consultar o pedido.');
+        }
+
+        if (!dados.itens || dados.itens.length === 0) {
+
+            conteudo.innerHTML = `
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-inbox" style="font-size: 40px;"></i>
+                    <p class="mt-2">
+                        Nenhum produto foi encontrado nesta venda.
+                    </p>
+                </div>
+            `;
+
+            return;
+        }
+
+        let html = `
+            <div class="table-responsive">
+                <table class="table table-hover tabela-itens-pedido">
+
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Qtd.</th>
+                            <th>Preço unit.</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+        `;
+
+        dados.itens.forEach(item => {
+
+            const unitario = Number(item.valorUnitario);
+            const subtotal = Number(item.subtotal);
+
+            html += `
+                <tr>
+                    <td>${escaparHTML(item.nome)}</td>
+
+                    <td>${Number(item.quantidade)}</td>
+
+                    <td>R$ ${unitario.toFixed(2).replace('.', ',')}</td>
+
+                    <td>
+                        <strong>
+                            R$ ${subtotal.toFixed(2).replace('.', ',')}
+                        </strong>
+                    </td>
+                </tr>
+            `;
+
+        });
+
+        html += `
+                    </tbody>
+                </table>
+            </div>
+        `;
+
+        conteudo.innerHTML = html;
+
+        document.getElementById('totalPedido').textContent =
+            'R$ ' + Number(dados.valorTotal).toFixed(2).replace('.', ',');
+
+    } catch (erro) {
+
+        conteudo.innerHTML = `
+            <div class="alert alert-danger">
+                ${escaparHTML(erro.message)}
+            </div>
+        `;
+
+    }
+
+}
+
+function escaparHTML(texto) {
+
+    const elemento = document.createElement('div');
+    elemento.textContent = texto;
+
+    return elemento.innerHTML;
+}
+
+function fecharPedido() {
+
+    document.getElementById('modalPedido').classList.remove('aberto');
+
+}
+
+document.getElementById('modalPedido').addEventListener('click', function(event) {
+
+    if (event.target === this) {
+        fecharPedido();
+    }
+
+});
+
+</script>
+</body>
+</html>
+
 </body>
 </html>

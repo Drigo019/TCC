@@ -277,10 +277,10 @@ $stmtVenda->close();
     // ==================================================
 
     $sqlItem = "
-        INSERT INTO vendaprodutos
-            (idVenda, idProduto, quantidade)
-        VALUES (?, ?, ?)
-    ";
+    INSERT INTO vendaprodutos
+        (idVenda, idProduto, quantidade, nomeProduto, valorUnitario)
+    VALUES (?, ?, ?, ?, ?)
+";
 
     $stmtItem = $conexao->prepare($sqlItem);
 
@@ -321,12 +321,17 @@ $stmtVenda->close();
         $quantidade = (int) $produto['quantidade'];
 
         // Registrar o item da venda.
-        $stmtItem->bind_param(
-            "iii",
-            $idVenda,
-            $idProduto,
-            $quantidade
-        );
+        $nomeProduto = $produto['nome'];
+$valorUnitario = (float) $produto['valorUnitario'];
+
+$stmtItem->bind_param(
+    "iiisd",
+    $idVenda,
+    $idProduto,
+    $quantidade,
+    $nomeProduto,
+    $valorUnitario
+);
 
         if (!$stmtItem->execute()) {
             throw new Exception(

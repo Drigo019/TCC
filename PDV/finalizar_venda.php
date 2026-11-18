@@ -167,7 +167,8 @@ try {
         $produtosValidados[] = [
             'id' => $idProduto,
             'nome' => $dadosProduto['nome'],
-            'quantidade' => $quantidade
+            'quantidade' => $quantidade,
+            'valorUnitario' => (float) $dadosProduto['valor']
         ];
     }
 
@@ -226,6 +227,47 @@ try {
 
     $idVenda = $conn->insert_id;
     $stmtVenda->close();
+
+    // -------------------------------------------------
+// REGISTRAR OS PRODUTOS DA VENDA
+// -------------------------------------------------
+
+$sqlItem = "
+INSERT INTO vendaprodutos
+    (idVenda, idProduto, quantidade, nomeProduto, valorUnitario)
+VALUES (?, ?, ?, ?, ?)
+";
+
+$stmtItem = $conn->prepare($sqlItem);
+
+if (!$stmtItem) {
+throw new Exception('Erro ao preparar os itens da venda: ' . $conn->error);
+}
+
+foreach ($produtosValidados as $produto) {
+
+$idProduto = (int) $produto['id'];
+$quantidade = (int) $produto['quantidade'];
+$nomeProduto = $produto['nome'];
+$valorUnitario = (float) $produto['valorUnitario'];
+
+$stmtItem->bind_param(
+    'iiisd',
+    $idVenda,
+    $idProduto,
+    $quantidade,
+    $nomeProduto,
+    $valorUnitario
+);
+
+if (!$stmtItem->execute()) {
+    throw new Exception(
+        'Erro ao registrar o produto ' . $nomeProduto . ': ' . $stmtItem->error
+    );
+}
+}
+
+$stmtItem->close();
 
     // -------------------------------------------------
     // BAIXAR ESTOQUE
