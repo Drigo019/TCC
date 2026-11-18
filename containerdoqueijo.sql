@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.3
+-- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
--- Host: 127.0.0.1:3306
--- Tempo de geração: 22/10/2026 às 02:54
--- Versão do servidor: 8.4.7
--- Versão do PHP: 8.3.28
+-- Host: 127.0.0.1:3308
+-- Tempo de geração: 18-Nov-2026 às 15:19
+-- Versão do servidor: 8.2.0
+-- versão do PHP: 8.2.13
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -24,7 +24,7 @@ SET time_zone = "+00:00";
 -- --------------------------------------------------------
 
 --
--- Estrutura para tabela `clientes`
+-- Estrutura da tabela `clientes`
 --
 
 DROP TABLE IF EXISTS `clientes`;
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS `clientes` (
 -- --------------------------------------------------------
 
 --
--- Estrutura para tabela `enderecosclientes`
+-- Estrutura da tabela `enderecosclientes`
 --
 
 DROP TABLE IF EXISTS `enderecosclientes`;
@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS `enderecosclientes` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Despejando dados para a tabela `enderecosclientes`
+-- Extraindo dados da tabela `enderecosclientes`
 --
 
 INSERT INTO `enderecosclientes` (`idEnderecoCliente`, `rua`, `numero`, `bairro`, `cep`) VALUES
@@ -65,7 +65,7 @@ INSERT INTO `enderecosclientes` (`idEnderecoCliente`, `rua`, `numero`, `bairro`,
 -- --------------------------------------------------------
 
 --
--- Estrutura para tabela `enderecosfornecedores`
+-- Estrutura da tabela `enderecosfornecedores`
 --
 
 DROP TABLE IF EXISTS `enderecosfornecedores`;
@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS `enderecosfornecedores` (
 -- --------------------------------------------------------
 
 --
--- Estrutura para tabela `enderecosfuncionarios`
+-- Estrutura da tabela `enderecosfuncionarios`
 --
 
 DROP TABLE IF EXISTS `enderecosfuncionarios`;
@@ -97,7 +97,7 @@ CREATE TABLE IF NOT EXISTS `enderecosfuncionarios` (
 -- --------------------------------------------------------
 
 --
--- Estrutura para tabela `fornecedores`
+-- Estrutura da tabela `fornecedores`
 --
 
 DROP TABLE IF EXISTS `fornecedores`;
@@ -113,7 +113,7 @@ CREATE TABLE IF NOT EXISTS `fornecedores` (
 -- --------------------------------------------------------
 
 --
--- Estrutura para tabela `funcionarios`
+-- Estrutura da tabela `funcionarios`
 --
 
 DROP TABLE IF EXISTS `funcionarios`;
@@ -130,7 +130,7 @@ CREATE TABLE IF NOT EXISTS `funcionarios` (
 ) ENGINE=MyISAM AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Despejando dados para a tabela `funcionarios`
+-- Extraindo dados da tabela `funcionarios`
 --
 
 INSERT INTO `funcionarios` (`idFuncionario`, `nome`, `cargo`, `numero`, `email`, `senha`, `idEnderecoFuncionario`) VALUES
@@ -142,7 +142,7 @@ INSERT INTO `funcionarios` (`idFuncionario`, `nome`, `cargo`, `numero`, `email`,
 -- --------------------------------------------------------
 
 --
--- Estrutura para tabela `produtos`
+-- Estrutura da tabela `produtos`
 --
 
 DROP TABLE IF EXISTS `produtos`;
@@ -163,7 +163,7 @@ CREATE TABLE IF NOT EXISTS `produtos` (
 ) ENGINE=MyISAM AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Despejando dados para a tabela `produtos`
+-- Extraindo dados da tabela `produtos`
 --
 
 INSERT INTO `produtos` (`idProduto`, `nome`, `codigoDeBarras`, `valor`, `validade`, `estoque`, `Armazenamento`, `categoria`, `imagem`, `idFornecedor`) VALUES
@@ -187,14 +187,14 @@ INSERT INTO `produtos` (`idProduto`, `nome`, `codigoDeBarras`, `valor`, `validad
 -- --------------------------------------------------------
 
 --
--- Estrutura para tabela `recuperacao_senha`
+-- Estrutura da tabela `recuperacao_senha`
 --
 
 DROP TABLE IF EXISTS `recuperacao_senha`;
 CREATE TABLE IF NOT EXISTS `recuperacao_senha` (
   `id` int NOT NULL AUTO_INCREMENT,
   `idUsuario` int NOT NULL,
-  `token_hash` char(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `token_hash` char(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `expira_em` datetime NOT NULL,
   `utilizado` tinyint(1) NOT NULL DEFAULT '0',
   `criado_em` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -205,7 +205,7 @@ CREATE TABLE IF NOT EXISTS `recuperacao_senha` (
 ) ENGINE=MyISAM AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Despejando dados para a tabela `recuperacao_senha`
+-- Extraindo dados da tabela `recuperacao_senha`
 --
 
 INSERT INTO `recuperacao_senha` (`id`, `idUsuario`, `token_hash`, `expira_em`, `utilizado`, `criado_em`) VALUES
@@ -214,7 +214,7 @@ INSERT INTO `recuperacao_senha` (`id`, `idUsuario`, `token_hash`, `expira_em`, `
 -- --------------------------------------------------------
 
 --
--- Estrutura para tabela `usuarios`
+-- Estrutura da tabela `usuarios`
 --
 
 DROP TABLE IF EXISTS `usuarios`;
@@ -233,7 +233,7 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
 ) ENGINE=MyISAM AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Despejando dados para a tabela `usuarios`
+-- Extraindo dados da tabela `usuarios`
 --
 
 INSERT INTO `usuarios` (`idUsuario`, `nome`, `foto`, `cpf`, `email`, `senha`, `idFornecedor`, `idFuncionario`) VALUES
@@ -243,7 +243,7 @@ INSERT INTO `usuarios` (`idUsuario`, `nome`, `foto`, `cpf`, `email`, `senha`, `i
 -- --------------------------------------------------------
 
 --
--- Estrutura para tabela `vendaprodutos`
+-- Estrutura da tabela `vendaprodutos`
 --
 
 DROP TABLE IF EXISTS `vendaprodutos`;
@@ -252,44 +252,46 @@ CREATE TABLE IF NOT EXISTS `vendaprodutos` (
   `quantidade` float(10,2) DEFAULT NULL,
   `idVenda` int DEFAULT NULL,
   `idProduto` int DEFAULT NULL,
+  `nomeProduto` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `valorUnitario` decimal(10,2) DEFAULT NULL,
   PRIMARY KEY (`idVendaProdutos`),
   KEY `idVenda` (`idVenda`),
   KEY `idProduto` (`idProduto`)
 ) ENGINE=MyISAM AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Despejando dados para a tabela `vendaprodutos`
+-- Extraindo dados da tabela `vendaprodutos`
 --
 
-INSERT INTO `vendaprodutos` (`idVendaProdutos`, `quantidade`, `idVenda`, `idProduto`) VALUES
-(1, 1.00, 7, 24),
-(2, 1.00, 8, 26),
-(3, 1.00, 9, 22),
-(4, 1.00, 10, 25),
-(5, 1.00, 11, 24),
-(6, 1.00, 16, 26),
-(7, 1.00, 17, 26),
-(8, 1.00, 19, 24),
-(9, 1.00, 20, 26),
-(10, 1.00, 20, 20),
-(11, 1.00, 20, 25),
-(12, 1.00, 21, 27),
-(13, 1.00, 22, 26),
-(14, 1.00, 23, 24),
-(15, 1.00, 24, 24),
-(16, 1.00, 25, 26),
-(17, 1.00, 25, 24),
-(18, 1.00, 25, 22),
-(19, 1.00, 26, 28),
-(20, 1.00, 31, 24),
-(21, 1.00, 31, 25),
-(22, 1.00, 32, 26),
-(23, 1.00, 35, 27);
+INSERT INTO `vendaprodutos` (`idVendaProdutos`, `quantidade`, `idVenda`, `idProduto`, `nomeProduto`, `valorUnitario`) VALUES
+(1, 1.00, 7, 24, NULL, NULL),
+(2, 1.00, 8, 26, NULL, NULL),
+(3, 1.00, 9, 22, NULL, NULL),
+(4, 1.00, 10, 25, NULL, NULL),
+(5, 1.00, 11, 24, NULL, NULL),
+(6, 1.00, 16, 26, NULL, NULL),
+(7, 1.00, 17, 26, NULL, NULL),
+(8, 1.00, 19, 24, NULL, NULL),
+(9, 1.00, 20, 26, NULL, NULL),
+(10, 1.00, 20, 20, NULL, NULL),
+(11, 1.00, 20, 25, NULL, NULL),
+(12, 1.00, 21, 27, NULL, NULL),
+(13, 1.00, 22, 26, NULL, NULL),
+(14, 1.00, 23, 24, NULL, NULL),
+(15, 1.00, 24, 24, NULL, NULL),
+(16, 1.00, 25, 26, NULL, NULL),
+(17, 1.00, 25, 24, NULL, NULL),
+(18, 1.00, 25, 22, NULL, NULL),
+(19, 1.00, 26, 28, NULL, NULL),
+(20, 1.00, 31, 24, NULL, NULL),
+(21, 1.00, 31, 25, NULL, NULL),
+(22, 1.00, 32, 26, NULL, NULL),
+(23, 1.00, 35, 27, NULL, NULL);
 
 -- --------------------------------------------------------
 
 --
--- Estrutura para tabela `vendas`
+-- Estrutura da tabela `vendas`
 --
 
 DROP TABLE IF EXISTS `vendas`;
@@ -304,7 +306,7 @@ CREATE TABLE IF NOT EXISTS `vendas` (
   `idCliente` int DEFAULT NULL,
   `nomeCliente` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `dataVencimento` date DEFAULT NULL,
-  `statusCrediario` enum('Pendente','Pago') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `statusCrediario` enum('Pendente','Pago') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `dataPagamento` date DEFAULT NULL,
   PRIMARY KEY (`idVendas`),
   KEY `idProduto` (`idProduto`),
@@ -312,7 +314,7 @@ CREATE TABLE IF NOT EXISTS `vendas` (
 ) ENGINE=MyISAM AUTO_INCREMENT=38 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Despejando dados para a tabela `vendas`
+-- Extraindo dados da tabela `vendas`
 --
 
 INSERT INTO `vendas` (`idVendas`, `valor`, `data`, `formaDePagamento`, `descponto`, `acrecimo`, `idProduto`, `idCliente`, `nomeCliente`, `dataVencimento`, `statusCrediario`, `dataPagamento`) VALUES
@@ -352,7 +354,7 @@ INSERT INTO `vendas` (`idVendas`, `valor`, `data`, `formaDePagamento`, `descpont
 (34, 29.99, '2026-10-21', 'Crediario', NULL, NULL, NULL, NULL, 'Leonardo Luis Barbosa Guilherme', '2026-10-22', 'Pago', '2026-10-21'),
 (35, 79.99, '2026-10-21', 'Crediario', NULL, NULL, NULL, 9, 'Leo', NULL, 'Pago', '2026-10-21'),
 (36, 19.99, '2026-10-21', 'Crediario', NULL, NULL, NULL, NULL, 'Leo', '2026-10-22', 'Pago', '2026-10-21'),
-(37, 34.99, '2026-10-21', 'Crediario', NULL, NULL, NULL, NULL, 'Leo', '2026-10-22', 'Pendente', NULL);
+(37, 34.99, '2026-10-21', 'Crediario', NULL, NULL, NULL, NULL, 'Leo', '2026-10-22', 'Pago', '2026-11-18');
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
