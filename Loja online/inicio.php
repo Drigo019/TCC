@@ -22,7 +22,7 @@ unset($_SESSION['abrir_cadastro']);
         // =====================================================
         // CONEXÃO COM O BANCO
         // =====================================================
-        $conn = new mysqli("localhost","root","","containerdoqueijo", 3308);
+        $conn = new mysqli("localhost","root","","containerdoqueijo", 3306);
         if ($conn->connect_error) {
             die("Erro na conexão com o banco: " . $conn->connect_error);
         }
