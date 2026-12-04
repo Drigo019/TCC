@@ -1870,6 +1870,448 @@ function escaparHTML(valor) {
     });
 }
 
+// =====================================================
+// FORMATAR VALORES EM REAIS
+// =====================================================
+
+function formatarMoeda(valor) {
+    return Number(valor).toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+// =====================================================
+// BUSCAR E ATUALIZAR O CARRINHO
+// =====================================================
+
+async function atualizarCarrinhoVisual() {
+
+    const resposta = await fetch('obter_carrinho.php', {
+        method: 'GET',
+        cache: 'no-store',
+        credentials: 'same-origin',
+        headers: {
+            'Accept': 'application/json'
+        }
+    });
+
+    if (!resposta.ok) {
+        throw new Error('Erro HTTP ao consultar o carrinho: ' + resposta.status);
+    }
+
+    const dados = await resposta.json();
+
+    if (!dados.sucesso) {
+        throw new Error(dados.mensagem || 'Não foi possível atualizar o carrinho.');
+    }
+
+    const itens = Array.isArray(dados.itens) ? dados.itens : [];
+    const total = Number(dados.total) || 0;
+    const quantidade = Number(dados.quantidade) || 0;
+
+    const lista = document.getElementById('lista-carrinho-dinamica');
+
+    const resumo = document.getElementById('resumo-produtos-dinamico');
+
+    const totalFinal = document.getElementById('total-final-dinamico');
+
+    const contador = document.getElementById('contador_carrinho');
+
+    const resumoCompra = document.getElementById('resumo-carrinho-dinamico');
+
+    const carrinhoFinal = document.getElementById('carrinhoFinal');
+
+
+    // =====================================================
+    // ATUALIZAR CONTADOR
+    // =====================================================
+
+    if (contador) {
+
+        contador.textContent = quantidade;
+
+        contador.style.display =
+            quantidade > 0 ? 'flex' : 'none';
+
+    }
+
+
+    // =====================================================
+    // ATUALIZAR CARRINHO LATERAL
+    // =====================================================
+
+    if (lista) {
+
+        let html = '<h2 align="center">Carrinho:</h2>';
+
+        if (itens.length === 0) {
+
+            html += `
+                <div align="center">
+                    Carrinho vazio.
+                </div>
+            `;
+
+        } else {
+
+            itens.forEach(function(item) {
+
+                const id = Number(item.id);
+                const qtd = Number(item.quantidade);
+                const subtotal = Number(item.subtotal);
+
+                html += `
+                    <div
+                        style="padding:10px; margin:10px; border-bottom:1px solid #ccc;"
+                        align="center"
+                    >
+
+                        <strong>${escaparHTML(item.nome)}</strong>
+
+                        <br>
+
+                        Quantidade:
+
+                        <button
+                            type="button"
+                            onclick="tirar1(${id})"
+                        >
+                            -
+                        </button>
+
+                        <strong>${qtd}</strong>
+
+                        <button
+                            type="button"
+                            onclick="adicionar1(${id})"
+                        >
+                            +
+                        </button>
+
+                        <br>
+
+                        Preço: R$ ${formatarMoeda(subtotal)}
+
+                        <br><br>
+
+                        <button
+                            type="button"
+                            onclick="apagaProduto(${id})"
+                        >
+                            Retirar do carrinho
+                        </button>
+
+                    </div>
+                `;
+
+            });
+
+            html += `
+                <div align="center">
+
+                    <button
+                        type="button"
+                        class="btn_carrinho"
+                        onclick="limparCarrinho()"
+                    >
+                        Limpar Carrinho
+                    </button>
+
+                </div>
+            `;
+
+        }
+
+        lista.innerHTML = html;
+
+    }
+
+
+    // =====================================================
+    // ATUALIZAR FIM DA COMPRA
+    // =====================================================
+
+    if (resumoCompra) {
+
+        if (itens.length === 0) {
+
+            resumoCompra.innerHTML = `
+                <h2 align="center">Fim da compra</h2>
+
+                <div align="center">
+                    Carrinho vazio.
+                </div>
+            `;
+
+        } else {
+
+            resumoCompra.innerHTML = `
+                <h2 align="center">Fim da compra</h2>
+
+                <div align="center">
+
+                    <h4>
+                        Total: R$ ${formatarMoeda(total)}
+                    </h4>
+
+                    <button
+                        type="button"
+                        onclick="abrirPopupFimCompra()"
+                        class="btn_carrinho"
+                    >
+                        Comprar
+                    </button>
+
+                </div>
+            `;
+
+        }
+
+    }
+
+
+    // =====================================================
+    // ATUALIZAR RESUMO DO POPUP DE COMPRA
+    // =====================================================
+
+    if (resumo) {
+
+        if (itens.length === 0) {
+
+            resumo.innerHTML = '<p>Carrinho vazio.</p>';
+
+        } else {
+
+            resumo.innerHTML = itens.map(function(item) {
+
+                return `
+                    <div class="item-resumo">
+
+                        <img
+                            src="../Produtos/${escaparHTML(item.imagem)}"
+                            alt="${escaparHTML(item.nome)}"
+                            class="imagem-resumo"
+                        >
+
+                        <div class="info-resumo">
+
+                            <strong>
+                                ${escaparHTML(item.nome)}
+                            </strong>
+
+                            <span>
+                                Quantidade: ${Number(item.quantidade)}
+                            </span>
+
+                            <span>
+                                Valor: R$ ${formatarMoeda(item.valor)}
+                            </span>
+
+                            <strong>
+                                Subtotal: R$ ${formatarMoeda(item.subtotal)}
+                            </strong>
+
+                        </div>
+
+                    </div>
+                `;
+
+            }).join('');
+
+        }
+
+    }
+
+
+    // =====================================================
+    // ATUALIZAR TOTAL FINAL
+    // =====================================================
+
+    if (totalFinal) {
+
+        totalFinal.innerHTML = `
+            <strong>Total da compra:</strong>
+
+            <strong>
+                R$ ${formatarMoeda(total)}
+            </strong>
+        `;
+
+    }
+
+
+    // =====================================================
+    // ATUALIZAR PRODUTOS ENVIADOS NA FINALIZAÇÃO
+    // =====================================================
+
+    if (carrinhoFinal) {
+
+        carrinhoFinal.value = JSON.stringify(
+
+            itens.map(function(item) {
+
+                return {
+                    idProduto: Number(item.id),
+                    quantidade: Number(item.quantidade)
+                };
+
+            })
+
+        );
+
+    }
+
+}
+
+
+// =====================================================
+// ADICIONAR PRODUTO SEM RECARREGAR A PÁGINA
+// =====================================================
+
+document.querySelectorAll('.adicionar-ao-carrinho').forEach(function(botao) {
+
+    botao.addEventListener('click', async function() {
+
+        const idProduto = Number(this.dataset.id);
+
+        const botaoAtual = this;
+
+        const textoOriginal = botaoAtual.textContent;
+
+        // Verificar ID
+        if (!Number.isInteger(idProduto) || idProduto <= 0) {
+
+            mostrarNotificacao(
+                'erro',
+                'Produto inválido',
+                'Não foi possível identificar o produto.',
+                [
+                    {
+                        texto: 'Entendi',
+                        principal: true
+                    }
+                ]
+            );
+
+            return;
+        }
+
+        // Bloquear botão
+        botaoAtual.disabled = true;
+
+        botaoAtual.textContent = 'Adicionando...';
+
+        try {
+
+            // Preparar dados
+            const dados = new URLSearchParams();
+
+            dados.set('idProduto', idProduto);
+
+
+            // Enviar para o PHP
+            const resposta = await fetch('adicionar_carrinho.php', {
+
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'Accept': 'application/json'
+                },
+
+                body: dados.toString(),
+
+                credentials: 'same-origin'
+
+            });
+
+
+            // Verificar resposta HTTP
+            if (!resposta.ok) {
+
+                throw new Error(
+                    'Erro no servidor: HTTP ' + resposta.status
+                );
+
+            }
+
+
+            // Converter resposta
+            const resultado = await resposta.json();
+
+
+            // Verificar sucesso
+            if (!resultado.sucesso) {
+
+                mostrarNotificacao(
+                    'aviso',
+                    'Não foi possível adicionar',
+                    resultado.mensagem || 'Não foi possível adicionar o produto.',
+                    [
+                        {
+                            texto: 'Entendi',
+                            principal: true
+                        }
+                    ]
+                );
+
+                return;
+
+            }
+
+
+            // Atualizar carrinho
+            await atualizarCarrinhoVisual();
+
+
+            // Notificar sucesso
+            mostrarNotificacao(
+                'sucesso',
+                'Produto adicionado!',
+                resultado.mensagem || 'Produto adicionado ao carrinho com sucesso!',
+                [
+                    {
+                        texto: 'Continuar comprando',
+                        principal: true
+                    }
+                ]
+            );
+
+
+        } catch (erro) {
+
+            console.error(
+                'Erro ao adicionar produto:',
+                erro
+            );
+
+            mostrarNotificacao(
+                'erro',
+                'Erro ao adicionar',
+                'Não foi possível adicionar o produto. Verifique se o servidor está funcionando e tente novamente.',
+                [
+                    {
+                        texto: 'Entendi',
+                        principal: true
+                    }
+                ]
+            );
+
+        } finally {
+
+            // Liberar botão
+            botaoAtual.disabled = false;
+
+            botaoAtual.textContent = textoOriginal;
+
+        }
+
+    });
+
+});
+
+
 function formatarMoeda(valor) {
     return Number(valor).toLocaleString('pt-BR', {
         minimumFractionDigits: 2,

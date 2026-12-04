@@ -4,7 +4,7 @@ $host = "localhost";
 $usuario = "root";
 $senha = "";
 $banco = "containerdoqueijo";
-$porta = 3308;
+$porta = 3306;
 
 $conexao = mysqli_connect($host, $usuario, $senha, $banco, $porta);
 
